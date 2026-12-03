@@ -1,54 +1,145 @@
-# Visible-evidence-guided Dunhuang mural completion
+# Visible-evidence-guided virtual completion of Dunhuang murals using mask-aware multimodal diffusion
 
-Code for *Visible-evidence-guided virtual completion of Dunhuang murals using mask-aware multimodal diffusion*, built on [StrDiffusion](https://github.com/htyjers/StrDiffusion). The README follows the upstream structure: dependencies, training, and testing.
+This repository provides the training and testing code for the proposed mural completion method.
 
-## Dependencies
+## 1. Dependencies
 
-The recorded working server environment is Ubuntu/Linux with **NVIDIA RTX 4090**, **Python 3.9.25**, **PyTorch 2.7.1+cu118**, and **CUDA 11.8** (PyTorch build). Other package versions are recorded in `requirements-recorded.txt`.
+The recorded experimental environment is:
 
-```bash
-conda create -n strdiff_v2 python=3.9.25 -y
-conda activate strdiff_v2
-pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu118
-pip install -r requirements.txt
-```
+- OS: Linux (Ubuntu-compatible)
+- GPU: NVIDIA GeForce RTX 4090
+- Python: 3.9.25
+- PyTorch: 2.7.1+cu118
+- Torchvision: 0.22.1+cu118
+- CUDA Toolkit: 11.8
+- cuDNN: 9.1
 
-These are the recorded versions; a new environment installation must still be tested with its GPU driver and CUDA extensions.
-
-## Train — Prompt Adapter
-
-1. Download the official Dunhuang training images and their paired masks. Prepare the fixed training prompts from the three public JSON files:
+Create an environment and install the dependencies:
 
 ```bash
-python scripts/fetch_and_prepare_prompts.py
+conda create -n mural_completion python=3.9.25 -y
+conda activate mural_completion
+
+python -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu118
+python -m pip install -r requirements.txt
+python -m pip install ninja==1.13.0
 ```
 
-The script retrieves `DUNHUANG_train_prompts.json` (500), `DUNHUANG_test_prompts.json` (100) and `MuralDH_test_prompts.json` (201) from [the project GitHub repository](https://github.com/xinyu0833-bit/Visible-evidence-guided) and creates an additional **filename-indexed copy** of the training prompts for the existing dataset loader, without changing the prompt text. If the network blocks GitHub, download the three original files manually and run `python scripts/fetch_and_prepare_prompts.py --local-dir /path/to/downloads`.
+A compatible NVIDIA driver, CUDA compiler (`nvcc`), and C++ compiler are required for the custom CUDA extensions. The full recorded package list is available in `requirements-recorded.txt`.
 
-2. Download the pretrained StrDiffusion starting weights and the released Ours checkpoints. **The checkpoint download location is unchanged:** [pth.zip — Baidu Pan](https://pan.baidu.com/s/113nThaxCpMGW2wWnu2UJcw), access code **`mgi2`**. The StrDiffusion official PSV initial weights are available from [its original repository](https://github.com/htyjers/StrDiffusion). Model files are not included in this source repository.
+The text encoder uses `openai/clip-vit-large-patch14`, which must be accessible through Hugging Face or the local Hugging Face cache.
 
-3. Set the training image/mask and starting-weight paths in `code/inpainting/options/train/release_train.yml`; ensure the prompt index exists. Run:
+## 2. Dataset and model preparation
+
+### Datasets
+
+Prepare the Dunhuang training and test images, the MuralDH reference images, and the corresponding masks. An example directory structure is:
+
+```text
+data/
+├── DUNHUANG/
+│   ├── train/
+│   │   ├── train_GT/
+│   │   └── train_mask/
+│   └── test/
+│       ├── test_GT/
+│       └── test_mask/
+└── MuralDH/
+    ├── test_GT/
+    └── test_mask/
+```
+
+Use the original dataset identifiers for the images and test masks. For testing, binary masks must use black for missing regions and white for known regions. The evaluation resolution is 256 × 256.
+
+### Text prompts
+
+The prompt JSON files are provided in the `prompts/` directory:
+
+- `DUNHUANG_train_prompts.json`
+- `DUNHUANG_train_prompts_for_loader.json`
+- `DUNHUANG_test_prompts.json`
+- `MuralDH_test_prompts.json`
+
+The filename-indexed training JSON is used by the dataset loader. No additional prompt generation is required to use the provided prompts.
+
+### Pre-trained models
+
+Download the released model weights:
+
+- **Model weights (`pth.zip`):** [Baidu Netdisk](https://pan.baidu.com/s/113nThaxCpMGW2wWnu2UJcw)
+- **Extraction code:** `mgi2`
+
+The supporting PSV initialization weights (`T = 100`) are also available at [Baidu Netdisk](https://pan.baidu.com/s/16OIfDYN1z1lQFD5OzZi9_A?pwd=uw6n) (code: `uw6n`) or [Google Drive](https://drive.google.com/drive/folders/1btmHQfbWa0oirFhaIuzVblaLZenMS9Xz?usp=sharing).
+
+Extract the archives into a local weights directory. Set the actual checkpoint paths in the YAML configuration files before running the code. The initialization checkpoint and the final trained checkpoint serve different purposes; use the corresponding file for training or testing.
+
+## 3. Training
+
+Open the training configuration:
+
+```text
+code/inpainting/options/train/release_train.yml
+```
+
+Set the following entries to the actual local paths:
+
+| Configuration entry | Description |
+| --- | --- |
+| `datasets.train.dataroot_GT` | Dunhuang training images |
+| `degradation.mask_root` | Training masks |
+| `datasets.train.prompt_path` | Filename-indexed training prompt JSON |
+| `path.pretrain_model_G` | Texture-model initialization checkpoint |
+| `path.pretrain_model_Gs` | Structure-model checkpoint |
+
+The provided configuration uses 20,000 training iterations, a batch size of 8, an initial learning rate of 1e-5, and a training resolution of 256 × 256.
+
+Run the following command from the repository root:
 
 ```bash
 bash scripts/run_train.sh
 ```
 
-The source training configuration retains the recorded **20,000 iterations**, batch size **8**, and initial learning rate **1e-5**. Only Prompt Adapter parameters enter the main generator optimiser.
+## 4. Testing
 
-## Test — Image Inpainting
+### Dunhuang
 
-1. Set the Dunhuang test image, mask and model-weight paths in `code/inpainting/options/test/release_test.yml`. The test prompt file is downloaded by the command above. The mask and image must share the official sample ID.
+Open the test configuration:
 
-2. Run:
+```text
+code/inpainting/options/test/release_test.yml
+```
+
+Set the image, mask, prompt and checkpoint paths:
+
+| Configuration entry | Description |
+| --- | --- |
+| `datasets.test1.dataroot_GT` | Dunhuang test images |
+| `datasets.test1.mask_root` | Paired test masks |
+| `datasets.test1.prompt_path` | Dunhuang test prompt JSON |
+| `path.pretrain_model_G` | Final trained model checkpoint |
+| `path.pretrain_model_Gs` | Structure-model checkpoint |
+| `path.pretrain_model_D` | Discriminator checkpoint path |
+
+Run:
 
 ```bash
 bash scripts/run_test.sh
 ```
 
-For the fixed 201-record controlled MuralDH reference–mask evaluation, configure `code/inpainting/options/test/release_test_muraldh.yml` and run `bash scripts/run_test_muraldh.sh`. These are transferred real-deterioration masks on intact reference images, not before/after observations of the same mural.
+For a single-image smoke test:
 
-**Note:** offline prompt generation, external datasets, model checkpoints and a separate saved-output metric-evaluation pipeline are not bundled. This code was collected from an author-reported working server directory; an independent fresh-clone test must be verified before claiming complete public reproducibility. This source package contains **no `.pth`, `.pt`, dataset images, experiment CSVs or saved predictions**.
+```bash
+bash scripts/run_test.sh --max_images 1
+```
 
-## Acknowledgement
+### MuralDH
 
-Based on [StrDiffusion (CVPR 2024)](https://github.com/htyjers/StrDiffusion); retain upstream copyright notices and follow third-party model/data licenses. See `THIRD_PARTY_NOTICE.md`.
+Open `code/inpainting/options/test/release_test_muraldh.yml` and set the paths under `datasets.test` and `path` to the MuralDH reference images, fixed real-deterioration masks, provided MuralDH prompts and model checkpoints.
+
+Run:
+
+```bash
+bash scripts/run_test_muraldh.sh
+```
+
+The test configurations use `T = 100`. Restored images and evaluation logs are saved in the result directory created by the test program. Check the log for missing masks or skipped images.
