@@ -1,0 +1,62 @@
+name: StrDiffusion_Ours_Final_RTX4090
+use_tb_logger: true
+model: denoising
+distortion: derain
+gpu_ids:
+- 0
+manual_seed: 1234
+sde:
+  max_sigma: 30
+  T: 100
+  schedule: cosine
+  eps: 0.005
+degradation:
+  mask_root: /PATH_TO_DATA/DUNHUANG/train/train_mask
+datasets:
+  train:
+    name: Train_Dataset
+    mode: GT
+    dataroot_GT: /PATH_TO_DATA/DUNHUANG/train/train_GT
+    prompt_path: ../../prompts/DUNHUANG_train_prompts_for_loader.json
+    use_shuffle: true
+    n_workers: 8
+    batch_size: 8
+    GT_size: 256
+    use_flip: true
+    use_rot: true
+    color: RGB
+network_G:
+  which_model_G: ConditionalUNet
+  setting:
+    in_nc: 3
+    out_nc: 3
+    nf: 64
+    depth: 4
+network_Gs:
+  which_model_G: ConditionalUNets
+  setting:
+    in_nc: 1
+    out_nc: 1
+    nf: 64
+    depth: 4
+path:
+  pretrain_model_G: /PATH_TO_WEIGHTS/texture_initial_5000.pth
+  pretrain_model_Gs: /PATH_TO_WEIGHTS/psv_s.pth
+  strict_load: false
+  resume_state: null
+train:
+  optimizer: Adam
+  loss_type: l1
+  lr_G: 1.0e-05
+  lr_scheme: MultiStepLR
+  lr_steps:
+  - 10000
+  - 16000
+  lr_gamma: 0.5
+  beta1: 0.9
+  beta2: 0.999
+  niter: 20000
+  warmup_iter: -1
+logger:
+  save_checkpoint_freq: 2000.0
+  print_freq: 50

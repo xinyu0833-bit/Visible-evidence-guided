@@ -1,0 +1,29 @@
+# Model weights and optimizer state
+*.pth
+*.pt
+*.ckpt
+*.state
+*.safetensors
+# Images, masks, and outputs
+*.png
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+*.webp
+# Per-image metrics and private data
+*.csv
+*.tsv
+*.parquet
+*.json
+!*.json.example
+# Local artifacts and caches
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+results/
+experiments/
+logs/
+wandb/
+*.log
+.env
