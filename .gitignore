@@ -17,6 +17,13 @@
 *.parquet
 *.json
 !*.json.example
+# Published prompt records required by the README and runtime configurations
+!/prompts/DUNHUANG_train_prompts.json
+!/prompts/DUNHUANG_test_prompts.json
+!/prompts/MuralDH_test_prompts.json
+!/code/prompts/dunhuang/train.json
+!/code/prompts/dunhuang/test.json
+!/code/prompts/muralDH/test.json
 # Local artifacts and caches
 __pycache__/
 *.pyc

@@ -14,7 +14,7 @@
 | Pillow | 11.3.0 |
 
 These versions describe a working server environment, **not proof of reproducibility in a freshly created environment**.
-The original StrDiffusion upstream `requirements.txt` pins older PyTorch and NumPy versions; it is **not** the environment measured here. See `requirements-recorded.txt` for selected packages in the captured runtime. PyTorch CUDA wheels may require a matching installation index; see PyTorch's installation instructions.
+The original StrDiffusion upstream `requirements.txt` pins older PyTorch and NumPy versions; it is **not** the environment measured here. See [`requirements.txt`](../requirements.txt) for selected packages in the captured runtime. PyTorch CUDA wheels may require a matching installation index; see PyTorch's installation instructions.
 
 The recorded server also used `OMP_NUM_THREADS=4`, `MKL_NUM_THREADS=4`, `OPENBLAS_NUM_THREADS=1`.
 Other Conda and system packages may be needed for fused CUDA extension compilation, depending on platform.

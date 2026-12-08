@@ -1,0 +1,37 @@
+name: dunhuang
+model: denoising
+distortion: derain
+gpu_ids:
+- 0
+sde:
+  max_sigma: 30
+  T: 100
+  schedule: cosine
+  eps: 0.005
+datasets:
+  test1:
+    name: DUNHUANG_Test
+    mode: GT
+    dataroot_GT: /PATH_TO_DATA/dunhuang/test/test_GT
+    mask_root: /PATH_TO_DATA/dunhuang/test/test_mask
+    prompt_path: ../../prompts/dunhuang/test.json
+network_G:
+  which_model_G: ConditionalUNet
+  setting:
+    in_nc: 3
+    out_nc: 3
+    nf: 64
+    depth: 4
+network_Gs:
+  which_model_G: ConditionalUNets
+  setting:
+    in_nc: 1
+    out_nc: 1
+    nf: 64
+    depth: 4
+path:
+  pretrain_model_G: /PATH_TO_WEIGHTS/dunhuang/test/20000_G.pth
+  pretrain_model_Gs: /PATH_TO_WEIGHTS/dunhuang/test/s.pth
+  pretrain_model_D: /PATH_TO_WEIGHTS/dunhuang/test/dis.pth
+  strict_load: false
+manual_seed: 42
