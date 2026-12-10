@@ -30,7 +30,7 @@ network_Gs:
     nf: 64
     depth: 4
 path:
-  pretrain_model_G: /PATH_TO_WEIGHTS/dunhuang/test/20000_G.pth
+  pretrain_model_G: /PATH_TO_WEIGHTS/dunhuang/test/latest_G.pth
   pretrain_model_Gs: /PATH_TO_WEIGHTS/dunhuang/test/s.pth
   pretrain_model_D: /PATH_TO_WEIGHTS/dunhuang/test/dis.pth
   strict_load: false
