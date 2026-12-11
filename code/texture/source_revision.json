@@ -1,0 +1,9 @@
+{
+  "commit": "2027ff99b6df5dac8e0b676d61e77362a374aa00",
+  "origin": "https://github.com/xinyu0833-bit/Visible-evidence-guided.git",
+  "runtime_path": "code/inpainting/dunhuang",
+  "source_type": "git_commit_plus_exported_tree_hash",
+  "working_tree_status": [],
+  "exported_file_count": 34,
+  "exported_tree_sha256": "aac0bde7f6792227bb3b9fbc508081a403cec659cdccfc8b2fcf1c8de81a2d1c"
+}
