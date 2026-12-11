@@ -1,0 +1,17 @@
+{
+  "commit": "557668f9776f1f4eebc1528450a4557bb95978d2",
+  "origin": "https://github.com/htyjers/StrDiffusion.git",
+  "runtime_path": "test/texture/config/inpainting",
+  "source_type": "git_commit_plus_exported_tree_hash",
+  "working_tree_status": [
+    "?? test/texture/config/inpainting/__pycache__/",
+    "?? test/texture/config/inpainting/data/__pycache__/",
+    "?? test/texture/config/inpainting/models/__pycache__/",
+    "?? test/texture/config/inpainting/models/modules/__pycache__/",
+    "?? test/texture/config/inpainting/models/op/__pycache__/",
+    "?? test/texture/config/inpainting/str_utils/__pycache__/",
+    "?? test/texture/config/inpainting/utils/__pycache__/"
+  ],
+  "exported_file_count": 33,
+  "exported_tree_sha256": "a97ef7533222f853f82935ffb8d08bbff94b698bfb403dcf5183bd96d8ffc906"
+}
